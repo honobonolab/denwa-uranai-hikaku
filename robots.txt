@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://denwa-uranai-hikaku.com/sitemap.xml
