@@ -57,6 +57,14 @@ h1 { font-size:23px;}
 table.compare { font-size:13px;}
 table.compare th, table.compare td { padding:8px;}
 }
+#estimate { scroll-margin-top:1em; }
+#estimate h2 { margin-top:0; }
+.fee-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.fee-fields label { font-size:14px; font-weight:bold; }
+.fee-fields input { display:block; box-sizing:border-box; width:100%; font:inherit; font-size:18px; color:var(--ink); border:1px solid #856b7e; border-radius:6px; padding:8px; background:white; }
+.fee-fields input:focus { outline:3px solid var(--accent); outline-offset:1px; }
+#fee-result { display:block; margin:16px 0 10px; padding:12px; background:var(--accent-soft); color:#522948; font-weight:bold; border-radius:6px; }
+@media(max-width:440px){ .fee-fields { grid-template-columns:1fr; } #estimate { padding:14px; } }
 </style>
 </head>
 <body>
@@ -75,6 +83,7 @@ table.compare th, table.compare td { padding:8px;}
 <div class="toc">
 <strong>このページの内容</strong><br>
 ・<a href="#how-price">電話占いの料金はどう決まるか</a><br>
+・<a href="#estimate">予算から相談時間を計算する</a><br>
 ・<a href="#free">「初回無料」はどこまで無料か</a><br>
 ・<a href="#compare">4サービスの比較表</a><br>
 ・<a href="#choose">目的別の選び方</a><br>
@@ -90,6 +99,44 @@ table.compare th, table.compare td { padding:8px;}
 <li><strong>指名料・予約料</strong>：かかるかどうかはサービスによって違います。念のため確認しておくと安心です。</li>
 <li><strong>支払いのタイミング</strong>：先にポイントを買う先払い型と、利用した分を後で払う後払い型があります。後払いには支払い期限があるので、期限も含めて確認を。</li>
 </ul>
+
+<section class="card" id="estimate" aria-labelledby="fee-heading">
+<h2 id="fee-heading">電話占いの料金シミュレーター</h2>
+<p>予算内で何分話せるか、予定より5分延びたらいくらになるかを試せます。初期値は計算例です。気になる先生の税込料金に書き換えてください。</p>
+<div class="fee-fields">
+<label>税込鑑定料（円／分）<input id="fee-rate" type="number" min="1" max="100000" step="1" inputmode="numeric" value="300"></label>
+<label>通話料（円／分）<input id="fee-call" type="number" min="0" max="100000" step="1" inputmode="numeric" value="0"></label>
+<label>相談時間（分）<input id="fee-min" type="number" min="1" max="1440" step="1" inputmode="numeric" value="10"></label>
+<label>予算（円）<input id="fee-limit" type="number" min="0" max="10000000" step="1" inputmode="numeric" value="3000"></label>
+</div>
+<output id="fee-result" for="fee-rate fee-call fee-min fee-limit" aria-live="polite" aria-atomic="true">計算例では10分で3,000円、15分で4,500円です。</output>
+<noscript>入力値での再計算にはJavaScriptを有効にしてください。</noscript>
+<p class="small">1分単位の概算です。無料特典、固定費、端数処理や利用時間の上限は含みません。課金は自動で止まらないので、終了時刻を先に決めておきましょう。入力値はこの画面内で計算します。</p>
+<p><a href="coconala.html">ココナラのアプリ通話と電話の料金差を確認する</a><br>
+<a href="#compare">4サービスの通話料と無料条件を比べる</a></p>
+</section>
+<script>
+(function () {
+  const fields = ['fee-rate','fee-call','fee-min','fee-limit'].map(id => document.getElementById(id));
+  const result = document.getElementById('fee-result');
+  const yen = value => value.toLocaleString('ja-JP') + '円';
+  function recalc() {
+    const bad = fields.find(el => !Number.isInteger(el.valueAsNumber) || el.valueAsNumber < Number(el.min) || el.valueAsNumber > Number(el.max));
+    if (bad) {
+      result.textContent = bad.parentElement.textContent.trim() + 'は' + bad.min + '〜' + bad.max + 'の整数で入力してください。';
+      return;
+    }
+    const [rate, call, minutes, limit] = fields.map(el => el.valueAsNumber);
+    const unit = rate + call;
+    const total = unit * minutes;
+    const balance = limit - total;
+    const status = balance < 0 ? '予算を' + yen(-balance) + '超えます' : (balance === 0 ? '予算ちょうどです' : '残りは' + yen(balance) + 'です');
+    result.textContent = minutes + '分で' + yen(total) + '。' + status + '。予算内の目安は最大' + Math.floor(limit / unit) + '分。5分延びると合計' + yen(total + unit * 5) + 'です。';
+  }
+  fields.forEach(el => el.addEventListener('input', recalc));
+  recalc();
+})();
+</script>
 
 <h2 id="free">「初回無料」はどこまで無料か</h2>
 <p>「初回最大10分無料」「無料お試しポイント」といった特典は多くのサービスにありますが、形はサービスごとに違います。</p>
